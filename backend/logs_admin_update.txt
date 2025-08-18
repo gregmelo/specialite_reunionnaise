@@ -1,0 +1,24 @@
+2025-08-04 16:29:00
+SQL: UPDATE admin SET username = ?, password = ?, super_admin = ? WHERE id = ?
+Params: array (
+  0 => 'Lydie',
+  1 => '$2y$10$5NcwqRW02HLXJ/i36h8XZuJyz2isx9.uohA8t2a2Q./Kl49W9Djf6',
+  2 => 0,
+  3 => 2,
+)
+
+2025-08-04 16:29:21
+ERREUR: SQLSTATE[HY000]: General error: 2006 MySQL server has gone away
+#0 C:\Users\grego\Desktop\specialite_reunnionnaise2\backend\controllers\AdminController.php(97): PDOStatement->execute(Array)
+#1 C:\Users\grego\Desktop\specialite_reunnionnaise2\backend\routes.php(70): AdminController->update()
+#2 {main}
+
+2025-08-04 16:30:56
+SQL: UPDATE admin SET username = ?, password = ?, super_admin = ? WHERE id = ?
+Params: array (
+  0 => 'Lydie',
+  1 => '$2y$10$aetMKh8sT.bOo3IMVncwe.o16xOeJADDYFlj1YcuaTsbuDhMHmXnW',
+  2 => 0,
+  3 => 2,
+)
+
