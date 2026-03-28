@@ -1,36 +1,25 @@
 <?php
-// Contrôleur pour la gestion de la galerie
+require_once __DIR__ . '/../helpers/Database.php';
+require_once __DIR__ . '/../helpers/AuthHelper.php';
+require_once __DIR__ . '/../models/Gallery.php';
+
 class GalleryController {
     public function index() {
-        require_once __DIR__ . '/../config.php';
-        require_once __DIR__ . '/../models/Gallery.php';
-        $config = include(__DIR__ . '/../config.php');
         try {
-            $pdo = new PDO(
-                "mysql:host={$config['db_host']};dbname={$config['db_name']};charset={$config['db_charset']}",
-                $config['db_user'],
-                $config['db_pass']
-            );
-            $pdo->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
+            $pdo = Database::getInstance();
             $galleryModel = new Gallery($pdo);
             $images = $galleryModel->all();
             echo json_encode(["images" => $images]);
         } catch (Exception $e) {
             http_response_code(500);
-            echo json_encode(["error" => $e->getMessage()]);
+            echo json_encode(["error" => "Erreur lors de la récupération de la galerie."]);
         }
     }
+
     public function store() {
-        require_once __DIR__ . '/../config.php';
-        require_once __DIR__ . '/../models/Gallery.php';
-        $config = include(__DIR__ . '/../config.php');
+        AuthHelper::requireAuth();
         try {
-            $pdo = new PDO(
-                "mysql:host={$config['db_host']};dbname={$config['db_name']};charset={$config['db_charset']}",
-                $config['db_user'],
-                $config['db_pass']
-            );
-            $pdo->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
+            $pdo = Database::getInstance();
             $galleryModel = new Gallery($pdo);
 
             // Gestion upload fichier
@@ -40,7 +29,7 @@ class GalleryController {
                 $filename = uniqid('img_') . '_' . basename($_FILES['image']['name']);
                 $targetFile = $uploadDir . $filename;
                 if (move_uploaded_file($_FILES['image']['tmp_name'], $targetFile)) {
-                    $url = '/uploads/' . $filename;
+                    $url = '/api/uploads/' . $filename; // On passe par la route backend
                     $titre = $_POST['titre'] ?? '';
                     $id = $galleryModel->create(['url' => $url, 'titre' => $titre]);
                     echo json_encode(["success" => true, "id" => $id, "url" => $url]);
@@ -54,18 +43,21 @@ class GalleryController {
 
             // Cas ajout par URL
             $input = json_decode(file_get_contents('php://input'), true);
-            $id = $galleryModel->create($input);
-            echo json_encode(["success" => true, "id" => $id]);
+            if ($input) {
+                $id = $galleryModel->create($input);
+                echo json_encode(["success" => true, "id" => $id]);
+            } else {
+                http_response_code(400);
+                echo json_encode(["error" => "Données manquantes"]);
+            }
         } catch (Exception $e) {
             http_response_code(500);
-            echo json_encode(["error" => $e->getMessage()]);
+            echo json_encode(["error" => "Erreur lors de l'ajout à la galerie."]);
         }
     }
 
     public function delete() {
-        require_once __DIR__ . '/../config.php';
-        require_once __DIR__ . '/../models/Gallery.php';
-        $config = include(__DIR__ . '/../config.php');
+        AuthHelper::requireAuth();
         $id = $_GET['id'] ?? null;
         if (!$id) {
             http_response_code(400);
@@ -73,18 +65,14 @@ class GalleryController {
             return;
         }
         try {
-            $pdo = new PDO(
-                "mysql:host={$config['db_host']};dbname={$config['db_name']};charset={$config['db_charset']}",
-                $config['db_user'],
-                $config['db_pass']
-            );
-            $pdo->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
+            $pdo = Database::getInstance();
             $galleryModel = new Gallery($pdo);
             $ok = $galleryModel->delete($id);
             echo json_encode(["success" => $ok]);
         } catch (Exception $e) {
             http_response_code(500);
-            echo json_encode(["error" => $e->getMessage()]);
+            echo json_encode(["error" => "Erreur lors de la suppression de l'image."]);
         }
     }
 }
+

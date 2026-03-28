@@ -11,10 +11,12 @@ class Product {
     }
 
     public function create($data) {
-        $stmt = $this->pdo->prepare('INSERT INTO produit (nom, description, prix, image) VALUES (?, ?, ?, ?)');
+        $stmt = $this->pdo->prepare('INSERT INTO produit (nom, categorie, description, details, prix, image) VALUES (?, ?, ?, ?, ?, ?)');
         $stmt->execute([
             $data['nom'],
+            $data['categorie'] ?? 'Plat',
             $data['description'],
+            $data['details'] ?? '',
             $data['prix'],
             $data['image']
         ]);
@@ -22,10 +24,12 @@ class Product {
     }
 
     public function update($id, $data) {
-        $stmt = $this->pdo->prepare('UPDATE produit SET nom=?, description=?, prix=?, image=? WHERE id=?');
+        $stmt = $this->pdo->prepare('UPDATE produit SET nom=?, categorie=?, description=?, details=?, prix=?, image=? WHERE id=?');
         return $stmt->execute([
             $data['nom'],
+            $data['categorie'] ?? 'Plat',
             $data['description'],
+            $data['details'] ?? '',
             $data['prix'],
             $data['image'],
             $id

@@ -1,0 +1,10 @@
+RewriteEngine On
+
+# 1. Rediriger toutes les requêtes /api vers le fichier routes.php du backend
+RewriteCond %{REQUEST_URI} ^/api/
+RewriteRule ^api/(.*)$ api/routes.php [QSA,L]
+
+# 2. Gestion du routage React (si vous rafraîchissez une page comme /produits)
+RewriteCond %{REQUEST_FILENAME} !-f
+RewriteCond %{REQUEST_FILENAME} !-d
+RewriteRule ^(.*)$ index.html [L]
